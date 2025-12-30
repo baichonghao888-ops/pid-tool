@@ -1,0 +1,31 @@
+def import_and_fft(self):
+        # 1. 获取当前固件模式 (假设你在 UI 增加了 self.firmware_mode 选择框)
+        # mode = self.firmware_mode.get() 
+        mode = "Betaflight" # 默认先设为 BF
+
+        file_path = filedialog.askopenfilename(filetypes=[("CSV files", "*.csv")])
+        if not file_path: return
+
+        # 定义列名映射
+        mapping = {
+            "Betaflight": {"time": "time (us)", "gyro": "gyroADC[0]"},
+            "ArduPilot": {"time": "TimeUS", "gyro": "Rate.R"} # 或者 IMU.GyrX
+        }
+
+        try:
+            with open(file_path, mode='r') as f:
+                # 预读第一行检查列名
+                header = f.readline()
+                if "TimeUS" in header:
+                    current_mode = "ArduPilot"
+                    messagebox.showinfo("检测", "检测到 ArduPilot 日志格式")
+                else:
+                    current_mode = "Betaflight"
+
+                f.seek(0) # 回到文件头
+                reader = csv.DictReader(f)
+                
+                t_col = mapping[current_mode]["time"]
+                g_col = mapping[current_mode]["gyro"]
+
+                # ... 后续 FFT 计算逻辑保持一致 ...
